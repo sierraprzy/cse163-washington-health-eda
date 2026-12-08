@@ -18,11 +18,11 @@ from stat_tests import paired_values  # noqa: E402
 GROUP_COLORS = {"High": "#1f77b4", "Low": "#d95f02"}
 
 
-def group_legend(ax, extra=None, loc="upper right"):
+def group_legend(ax, extra=None, loc="upper right", title=None):
     """Add a legend with one colour patch per income group."""
     handles = [Patch(color=color, label=group + "-income counties")
                for group, color in GROUP_COLORS.items()]
-    ax.legend(handles=handles + (extra or []), loc=loc)
+    ax.legend(handles=handles + (extra or []), loc=loc, title=title)
 
 
 def scatter_with_fit(x, y, labels, path, r):
@@ -42,6 +42,25 @@ def scatter_with_fit(x, y, labels, path, r):
     ax.set_ylabel(labels["y"])
     ax.set_title(labels["title"])
     ax.legend()
+    fig.tight_layout()
+    fig.savefig(path, dpi=200)
+    plt.close(fig)
+
+
+def correlation_bars(r_values, path):
+    """Horizontal bars of the Pearson r between income and each outcome.
+
+    `r_values` is a Series indexed by outcome name. Bars are coloured
+    by sign so better-with-income and worse-with-income stand out.
+    """
+    colors = ["#1b9e77" if r > 0 else "#d95f02" for r in r_values]
+    fig, ax = plt.subplots(figsize=(7, 4))
+    ax.barh(list(r_values.index), r_values, color=colors)
+    ax.invert_yaxis()
+    ax.axvline(0, color="black", linewidth=0.8)
+    ax.set_xlim(-1, 1)
+    ax.set_xlabel("Pearson r with median household income")
+    ax.set_title("County income vs. health outcomes, WA counties")
     fig.tight_layout()
     fig.savefig(path, dpi=200)
     plt.close(fig)
@@ -79,15 +98,15 @@ def effect_size_bars(top, png_path, html_path):
     ax.invert_yaxis()
     ax.axvline(0, color="black", linewidth=0.8)
     ax.set_xlabel("Cohen's d (High-income minus Low-income counties)")
-    ax.set_title("Measures that differ most by county income group")
-    group_legend(ax, loc="lower right")
+    ax.set_title("Health measures that differ most by county income group")
+    group_legend(ax, loc="upper right", title="Higher in")
     fig.tight_layout()
     fig.savefig(png_path, dpi=200)
     plt.close(fig)
 
     interactive = px.bar(data, x="Cohen d", y="Measure",
                          color="Higher in", orientation="h",
-                         title="Measures that differ most by county "
+                         title="Health measures that differ most by county "
                                "income group")
     interactive.update_yaxes(autorange="reversed")
     interactive.write_html(html_path)

@@ -1,0 +1,9 @@
+,Median Household Income raw value,Poor Physical Health Days raw value,Frequent Mental Distress raw value,Income Inequality raw value
+count,39.0,39.0,39.0,39.0
+mean,76010.36,4.41,0.18,4.42
+std,14268.83,0.39,0.01,0.62
+min,57090.0,3.45,0.14,3.62
+25%,66715.0,4.19,0.18,4.04
+50%,71374.0,4.39,0.18,4.32
+75%,84085.5,4.67,0.19,4.72
+max,120672.0,5.28,0.22,6.99
