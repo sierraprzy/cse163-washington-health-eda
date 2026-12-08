@@ -1,0 +1,14 @@
+State Abbreviation,County FIPS Code,Name,Median Household Income raw value,Poor Physical Health Days raw value,Frequent Mental Distress raw value,Income Inequality raw value,Constant raw value,Sparse raw value,Smoking raw value
+US,0,United States,75000,3.9,0.14,4.9,1.0,1.0,0.5
+WA,0,Washington,78000,3.8,0.13,4.6,1.0,1.0,
+WA,53001,Test0 County,40000,4.5,0.14,4.2,1.0,2.0,0.2
+WA,53003,Test1 County,45000,4.4,0.13,4.0,1.0,,0.19
+WA,53005,Test2 County,50000,4.3,0.15,4.6,1.0,,0.18000000000000002
+WA,53007,Test3 County,55000,4.2,0.13,4.4,1.0,,0.17
+WA,53009,Test4 County,60000,4.1,0.12,4.1,1.0,,0.16
+WA,53011,Test5 County,65000,4.0,0.16,4.9,1.0,,0.15000000000000002
+WA,53013,Test6 County,70000,3.9,0.14,4.5,1.0,,0.14
+WA,53015,Test7 County,75000,3.8,0.12,4.3,1.0,,0.13
+WA,53017,Test8 County,80000,3.7,0.15,4.8,1.0,,0.12000000000000001
+WA,53019,Test9 County,85000,3.6,0.13,4.7,1.0,,0.11000000000000001
+OR,41001,Other County,99999,9.9,0.99,9.9,1.0,1.0,0.5
