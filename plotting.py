@@ -20,10 +20,9 @@ GROUP_COLORS = {"High": "#1f77b4", "Low": "#d95f02"}
 
 def group_legend(ax, extra=None, loc="upper right", title=None):
     """Add a legend with one colour patch per income group."""
-    ax.legend(handles=handles + (extra or []), loc=loc, title=title)
     handles = [Patch(color=color, label=group + "-income counties")
                for group, color in GROUP_COLORS.items()]
-    ax.legend(handles=handles + (extra or []), loc=loc)
+    ax.legend(handles=handles + (extra or []), loc=loc, title=title)
 
 
 def scatter_with_fit(x, y, labels, path, r):
@@ -100,7 +99,7 @@ def effect_size_bars(top, png_path, html_path):
     ax.axvline(0, color="black", linewidth=0.8)
     ax.set_xlabel("Cohen's d (High-income minus Low-income counties)")
     ax.set_title("Health measures that differ most by county income group")
-    group_legend(ax, loc="lower right")
+    group_legend(ax, loc="upper right", title="Higher in")
     fig.tight_layout()
     fig.savefig(png_path, dpi=200)
     plt.close(fig)
