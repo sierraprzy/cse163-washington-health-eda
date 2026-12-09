@@ -63,7 +63,12 @@ def test_select_measures_drops_constant_sparse_and_income():
     assert dp.PHYS in chosen and "Smoking raw value" in chosen
 
 
-# ------------------------------------------------------------ correlation
+def test_select_measures_limits_to_health_candidates():
+    counties = load_counties()
+    chosen = dp.select_measures(counties, candidates=dp.HEALTH_MEASURES)
+    assert set(chosen) == {dp.PHYS, dp.MENTAL}   # Smoking is not listed
+    assert all(c in dp.HEALTH_MEASURES for c in chosen)
+
 
 def test_correlate_perfect_negative_relationship():
     counties = load_counties()
@@ -144,9 +149,11 @@ def main():
     test_get_counties_keeps_only_state_county_rows()
     test_assign_income_group_splits_at_median()
     test_select_measures_drops_constant_sparse_and_income()
+    test_select_measures_limits_to_health_candidates()
     test_correlate_perfect_negative_relationship()
     test_partial_correlation_matches_textbook_formula()
     test_cohens_d_known_value()
+    test_cohens_d_handles_degenerate_groups()
     test_bonferroni_threshold_divides_alpha_by_number_of_tests()
     test_compare_groups_orders_by_effect_and_has_right_signs()
     test_full_pipeline_runs_and_writes_outputs()

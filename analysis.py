@@ -1,4 +1,5 @@
-"""Run the four research questions on the Washington County Health
+"""
+Run the four research questions on the Washington County Health
 Rankings data and write tables and figures to results/.
 
 Usage:  python analysis.py [path/to/county_analytic_data2025_v3.csv]
@@ -14,11 +15,15 @@ import plotting
 import stat_tests as st
 
 OUT_DIR = "results"
-# Whitman County (home of a large university) was flagged during EDA as
-# the observation most likely to drive the inequality-distress result.
-SENSITIVITY_COUNTY = "Whitman County"
+# The z-score check flags Whitman County (highest inequality; home of a
+# large university) and King County (lowest mental distress). RQ3 is
+# re-run without each of them, and without both.
+SENSITIVITY_COUNTIES = ["Whitman County", "King County"]
 TOP_N = 10
-FORMAT = "{:.4g}".format  # keeps tiny p-values readable (not 0.000)
+RQ1_OUTCOMES = [dp.PHYS, "Poor or Fair Health raw value",
+                "Poor Mental Health Days raw value", dp.MENTAL,
+                "Premature Death raw value", "Life Expectancy raw value"]
+FORMAT = "{:.4g}".format
 
 
 def heading(text):
@@ -60,7 +65,7 @@ def run_eda(counties):
 def run_rq1(counties):
     """RQ1: association of income with each health outcome."""
     heading("RQ1: median household income vs. health outcomes")
-    outcomes = [dp.PHYS, dp.MENTAL]
+    outcomes = [c for c in RQ1_OUTCOMES if c in counties.columns]
     rows = {}
     for col in outcomes:
         rows[dp.clean_label(col)] = st.correlate(counties[dp.INCOME],
@@ -68,6 +73,9 @@ def run_rq1(counties):
     table = pd.DataFrame(rows).T
     table["n"] = table["n"].astype(int)
     print(table.to_string(float_format=FORMAT))
+    table.to_csv(os.path.join(OUT_DIR, "rq1_income_correlations.csv"))
+    plotting.correlation_bars(
+        table["r"], os.path.join(OUT_DIR, "rq1_income_correlations.png"))
     plotting.scatter_with_fit(
         counties[dp.INCOME], counties[dp.PHYS],
         {"x": "Median household income ($)",
@@ -83,8 +91,8 @@ def run_rq2(counties):
     heading("RQ2: High- vs. low-income counties")
     counties = dp.assign_income_group(counties)
     print(counties[dp.GROUP_COL].value_counts())
-    measures = [m for m in dp.select_measures(counties)
-                if "household income" not in m.lower()]
+    measures = dp.select_measures(counties,
+                                  candidates=dp.HEALTH_MEASURES)
     table = st.compare_groups(counties, measures, dp.GROUP_COL)
     table.to_csv(os.path.join(OUT_DIR, "rq2_group_comparison.csv"))
     shown = table.head(TOP_N).copy()
@@ -121,10 +129,18 @@ def run_rq3(counties):
         print("{} | Shapiro p = {:.4f} | outliers (|z|>3): {}".format(
             dp.clean_label(col), check["shapiro_p"], flagged or "none"))
 
-    kept = counties[counties[dp.NAME_COL] != SENSITIVITY_COUNTY]
-    without = st.correlate(kept[dp.INEQ], kept[dp.MENTAL])
-    print("Without {}: r = {:.3f}, p = {:.4g}".format(
-        SENSITIVITY_COUNTY, without["r"], without["p"]))
+    without = {}
+    drops = [[name] for name in SENSITIVITY_COUNTIES]
+    drops.append(SENSITIVITY_COUNTIES)
+    for dropped in drops:
+        kept = counties[~counties[dp.NAME_COL].isin(dropped)]
+        result = st.correlate(kept[dp.INEQ], kept[dp.MENTAL])
+        label = " and ".join(dropped)
+        without[label] = result
+        print("Without {}: r = {:.3f}, p = {:.4g}, rho = {:.3f}, "
+              "p = {:.4g} (n = {})".format(
+                  label, result["r"], result["p"], result["rho"],
+                  result["p_rho"], result["n"]))
 
     ineq = counties[dp.INEQ]
     mental = counties[dp.MENTAL]
@@ -176,6 +192,11 @@ def run_rq4(counties, state_summary):
               source, state_income, state_phys))
     print("{} of the top {} counties have income below the state "
           "benchmark".format(below, len(top)))
+    all_below = int((counties[dp.INCOME] < state_income).sum())
+    print("For context, {} of all {} counties are below it".format(
+        all_below, len(counties)))
+    print("{} of the top {} counties are in the Low-income group".format(
+        int((top[dp.GROUP_COL] == "Low").sum()), len(top)))
     plotting.county_bars(counties, dp.PHYS, dp.NAME_COL, dp.GROUP_COL,
                          state_phys,
                          os.path.join(OUT_DIR, "physical_health_days.png"))

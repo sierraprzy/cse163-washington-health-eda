@@ -25,6 +25,24 @@ GROUP_COL = "income_group"
 # Measures with more than this share of missing counties are not compared.
 MAX_MISSING_SHARE = 0.2
 
+# Health outcomes and health behaviors from County Health Rankings. Research
+# question 2 compares only these, so that economic and demographic columns
+# (child poverty, broadband, % female, ...) are not reported as "health
+# measures".
+HEALTH_MEASURES = [
+    "Premature Death", "Poor or Fair Health", "Poor Physical Health Days",
+    "Poor Mental Health Days", "Low Birth Weight", "Life Expectancy",
+    "Premature Age-Adjusted Mortality", "Child Mortality",
+    "Infant Mortality", "Frequent Physical Distress",
+    "Frequent Mental Distress", "Diabetes Prevalence", "HIV Prevalence",
+    "Suicides", "Injury Deaths", "Drug Overdose Deaths", "Adult Smoking",
+    "Adult Obesity", "Physical Inactivity", "Excessive Drinking",
+    "Insufficient Sleep", "Teen Births", "Sexually Transmitted Infections",
+    "Alcohol-Impaired Driving Deaths", "Motor Vehicle Crash Deaths",
+    "Firearm Fatalities", "Feelings of Loneliness",
+]
+HEALTH_MEASURES = [m + " raw value" for m in HEALTH_MEASURES]
+
 
 def load_data(path=DATA_PATH):
     """Read the County Health Rankings analytic CSV into a DataFrame.
@@ -98,7 +116,7 @@ def assign_income_group(counties, income_col=INCOME):
 
 
 def select_measures(counties, exclude=(INCOME,),
-                    max_missing=MAX_MISSING_SHARE):
+                    max_missing=MAX_MISSING_SHARE, candidates=None):
     """Choose the 'raw value' columns that can be fairly compared.
 
     A column is kept if it is numeric, has at most `max_missing`
@@ -106,6 +124,8 @@ def select_measures(counties, exclude=(INCOME,),
     `exclude` (the income column used to form the groups).
     """
     raw_cols = [c for c in counties.columns if c.endswith("raw value")]
+    if candidates is not None:
+        raw_cols = [c for c in raw_cols if c in candidates]
     numeric = coerce_numeric(counties, raw_cols)
     keep = []
     for col in raw_cols:
